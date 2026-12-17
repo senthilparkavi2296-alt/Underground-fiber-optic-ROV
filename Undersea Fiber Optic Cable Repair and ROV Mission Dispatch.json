@@ -1,0 +1,2400 @@
+{
+  "name": "Undersea Fiber Optic Cable Repair and ROV Mission Dispatch",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "0d075138-cef1-4540-b31b-1b20d7479f39",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        112,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "mission_id",
+              "value": "ROV-2026-001",
+              "type": "string"
+            },
+            {
+              "id": "s2",
+              "name": "depth",
+              "value": 1450,
+              "type": "number"
+            },
+            {
+              "id": "s3",
+              "name": "cable_km_marker",
+              "value": 125.5,
+              "type": "number"
+            },
+            {
+              "id": "s4",
+              "name": "water_pressure_bar",
+              "value": 150,
+              "type": "number"
+            },
+            {
+              "id": "s5",
+              "name": "signal_status",
+              "value": "Sudden signal loss",
+              "type": "string"
+            },
+            {
+              "id": "s6",
+              "name": "latitude",
+              "value": 10.85,
+              "type": "number"
+            },
+            {
+              "id": "s7",
+              "name": "longitude",
+              "value": 79.15,
+              "type": "number"
+            },
+            {
+              "id": "s8",
+              "name": "protected_sanctuary",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "s9",
+              "name": "active_shipping_lane",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7c14697d-2799-4a35-8cb7-b07380f77d65",
+      "name": "Sensor Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        272,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "5WHB14q6WkapSa2I",
+          "cachedResultName": "rov_mission_memory"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "mission_id": "={{ $json.mission_id }}",
+            "depth": "={{ $json.depth }}",
+            "mission_status": "ALERT_RECEIVED"
+          },
+          "schema": [
+            {
+              "id": "mission_id",
+              "displayName": "mission_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "depth",
+              "displayName": "depth",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "risk_level",
+              "displayName": "risk_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "revision_count",
+              "displayName": "revision_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "current_history",
+              "displayName": "current_history",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mission_status",
+              "displayName": "mission_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d792a5bb-b90e-4f0a-ab2b-152eca32f898",
+      "name": "Save - Alert Received",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        512,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a marine fault alert analysis assistant.\n\nAnalyze the incoming submarine cable fault.\n\nMission ID: {{ $json.mission_id }}\nDepth: {{ $json.depth }}\nCable marker: {{ $json.cable_km_marker }}\nWater pressure: {{ $json.water_pressure_bar }}\nSignal status: {{ $json.signal_status }}\nLatitude: {{ $json.latitude }}\nLongitude: {{ $json.longitude }}\nProtected sanctuary: {{ $json.protected_sanctuary }}\nActive shipping lane: {{ $json.active_shipping_lane }}\n\nTasks:\n1. Normalize all readings.\n2. Summarize the cable fault.\n3. Validate the input data.\n4. Preserve the two marine zone flags exactly.\n5. Do not invent missing values.\n6. Do not authorize ROV deployment.",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "id": "1708c21c-fced-4595-b3d1-7aaee280d5b3",
+      "name": "Alert Analysis Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        448,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "69b83edf-6507-43fb-94d0-098d437e520c",
+      "name": "Gemini - Alert Analysis",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        320,
+        800
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"mission_id\": {\n      \"type\": \"string\"\n    },\n    \"depth_m\": {\n      \"type\": \"number\"\n    },\n    \"cable_marker_km\": {\n      \"type\": \"number\"\n    },\n    \"pressure_bar\": {\n      \"type\": \"number\"\n    },\n    \"fault_status\": {\n      \"type\": \"string\"\n    },\n    \"summary\": {\n      \"type\": \"string\"\n    },\n    \"data_valid\": {\n      \"type\": \"boolean\"\n    },\n    \"protected_sanctuary\": {\n      \"type\": \"boolean\"\n    },\n    \"active_shipping_lane\": {\n      \"type\": \"boolean\"\n    }\n  },\n  \"required\": [\n    \"mission_id\",\n    \"depth_m\",\n    \"cable_marker_km\",\n    \"pressure_bar\",\n    \"fault_status\",\n    \"summary\",\n    \"data_valid\",\n    \"protected_sanctuary\",\n    \"active_shipping_lane\"\n  ]\n}"
+      },
+      "id": "25edf33d-97a1-49dc-b822-8e57d8f797a7",
+      "name": "Alert Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ Object.assign({}, $json.output, { protected_sanctuary: $('Sensor Alert').item.json.protected_sanctuary, active_shipping_lane: $('Sensor Alert').item.json.active_shipping_lane }) }}",
+        "options": {}
+      },
+      "id": "fb91fd09-40e2-4ca7-abda-740b2c9c1e7a",
+      "name": "Normalized Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        752,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "5WHB14q6WkapSa2I",
+          "cachedResultName": "rov_mission_memory"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "mission_id": "={{ $json.mission_id }}",
+            "depth": "={{ $json.depth_m }}",
+            "mission_status": "ALERT_NORMALIZED"
+          },
+          "schema": [
+            {
+              "id": "mission_id",
+              "displayName": "mission_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "depth",
+              "displayName": "depth",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "risk_level",
+              "displayName": "risk_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "revision_count",
+              "displayName": "revision_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "current_history",
+              "displayName": "current_history",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mission_status",
+              "displayName": "mission_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "25f41448-b3e7-4474-86c4-98b108a73dbc",
+      "name": "Save - Alert Normalized",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.protected_sanctuary }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2d79e2f9-cf47-41a2-8a64-64cf6846980a",
+      "name": "Protected Sanctuary?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        928,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "h1",
+              "name": "mission_status",
+              "value": "HOLD",
+              "type": "string"
+            },
+            {
+              "id": "h2",
+              "name": "hold_reason",
+              "value": "Restricted marine zone",
+              "type": "string"
+            },
+            {
+              "id": "h3",
+              "name": "deployment_authorized",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "b10431d5-c6c4-43f8-bdfb-ae00c8062b72",
+      "name": "HOLD - Restricted Zone",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2624,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "5WHB14q6WkapSa2I",
+          "cachedResultName": "rov_mission_memory"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "mission_id": "={{ $json.mission_id }}",
+            "depth": "={{ $json.depth_m }}",
+            "risk_level": "={{ $json.risk_level ?? \"\" }}",
+            "revision_count": "={{ $json.revision_count ?? 0 }}",
+            "mission_status": "={{ $json.mission_status }}",
+            "approval_status": "={{ $json.approval_status ?? \"\" }}"
+          },
+          "schema": [
+            {
+              "id": "mission_id",
+              "displayName": "mission_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "depth",
+              "displayName": "depth",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "risk_level",
+              "displayName": "risk_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "revision_count",
+              "displayName": "revision_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "current_history",
+              "displayName": "current_history",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mission_status",
+              "displayName": "mission_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e27b06ef-c902-4044-94bc-939a794d2815",
+      "name": "Save - Final Mission Status",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        6544,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.active_shipping_lane }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3a73450a-cb75-4f6c-8a2a-23c29c86772c",
+      "name": "Active Shipping Lane?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1120,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => ({\n  json: {\n    ...item.json,\n    revision_count: 0,\n    max_revisions: 3,\n    mission_status: \"PLANNING\"\n  }\n}));"
+      },
+      "id": "d2eee938-4e32-4bee-9e79-11b30133cd09",
+      "name": "Initialize Mission State",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1216,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "5WHB14q6WkapSa2I",
+          "cachedResultName": "rov_mission_memory"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "mission_id": "={{ $json.mission_id }}",
+            "depth": "={{ $json.depth_m }}",
+            "revision_count": "={{ $json.revision_count }}",
+            "mission_status": "ZONE_CLEARED"
+          },
+          "schema": [
+            {
+              "id": "mission_id",
+              "displayName": "mission_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "depth",
+              "displayName": "depth",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "risk_level",
+              "displayName": "risk_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "revision_count",
+              "displayName": "revision_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "current_history",
+              "displayName": "current_history",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mission_status",
+              "displayName": "mission_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3de538e1-40c2-49fc-bb2e-b6958828930a",
+      "name": "Save - Marine Zone Checked",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1408,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "5WHB14q6WkapSa2I",
+          "cachedResultName": "rov_mission_memory"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "mission_id",
+              "keyValue": "={{ $json.mission_id }}"
+            }
+          ]
+        },
+        "limit": 20
+      },
+      "id": "4567699c-4d55-49bc-a392-88448bd35602",
+      "name": "Get Previous Current Readings",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1456,
+        656
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(r => r.mission_id && r.current_history);\nconst state = $('Initialize Mission State').first().json;\nconst history = rows.map(r => r.current_history).join('; ') || 'No previous readings';\nreturn [{ json: { ...state, previous_readings: history, safety_reason: '', required_changes: '' } }];"
+      },
+      "id": "709605d6-ccb9-4440-90b5-af47c34f4965",
+      "name": "Build Planner Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an Underwater ROV Mission Planning Agent.\n\nAnalyze the incoming normalized cable fault alert.\n\nMission ID: {{ $json.mission_id }}\nFault depth (m): {{ $json.depth_m }}\nCable marker (km): {{ $json.cable_marker_km }}\nWater pressure (bar): {{ $json.pressure_bar }}\nFault status: {{ $json.fault_status }}\nSummary: {{ $json.summary }}\n\nPrevious current readings for this mission: {{ $json.previous_readings }}\n\nYou must call all three tools:\n1. get_ocean_current\n2. check_rov_battery_and_tether\n3. find_nearest_support_ship\nEvaluate:\n- Ocean current speed and direction.\n- ROV battery reserve for return.\n- Tether length and entanglement risks.\n- ROV operating depth rating.\n- Support vessel availability.\n- Cable fault depth.\nPrepare a proposed mission plan.\n\nReturn:\nselected_rov\ndescent_path\nrepair_window_hours\nrisk_level\ncurrent_speed_m_s\nbattery_percent\ntether_available_m\nsupport_ship\n\nRisk level must be Low, Medium or High.\n\nIf telemetry is missing, return High risk and recommend HOLD.\n\nDo not invent readings.\nDo not authorize physical deployment.\n\nPrevious safety critic feedback:\n\n{{ $json.safety_reason }}\n\nRequired changes:\n\n{{ $json.required_changes }}\n\nCurrent revision number:\n\n{{ $json.revision_count }}\n\nIf the revision number is greater than 0: revise the previous proposed mission plan using the critic's feedback. Re-evaluate the proposed descent path, current conditions, tether risks and support vessel position. Call the telemetry tools again to obtain updated readings. Do not ignore safety feedback. Do not invent telemetry. Return the same structured mission plan fields. Do not authorize deployment.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an Underwater ROV Mission Planning Agent. Call the tools strictly ONE AT A TIME, never in parallel: first get_ocean_current, wait for its result, then check_rov_battery_and_tether, wait for its result, then find_nearest_support_ship (pass the mission_id each time) before answering. Never invent telemetry and never authorize physical deployment. Respond only in the required structured format."
+        }
+      },
+      "id": "ffc7691a-328c-449f-8587-f8d41baa9621",
+      "name": "AI Mission Planner",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2000,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "id": "df8c1031-2af6-4563-9413-98b0f8c2511f",
+      "name": "Gemini - Mission Planner",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1904,
+        944
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Retrieves ocean current speed, direction and marine current conditions.",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "aif2OM9yhEhjAO4V",
+          "cachedResultName": "ROV Tool 1 - Get Ocean Current"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "mission_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('mission_id', 'The mission ID') }}"
+          },
+          "schema": [
+            {
+              "id": "mission_id",
+              "displayName": "mission_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "id": "2877ca00-5285-4935-bdcd-6886027d0cb6",
+      "name": "get_ocean_current",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2384,
+        1008
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Retrieves ROV battery percentage, tether length and availability.",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "xqriCFIAszuEl947",
+          "cachedResultName": "ROV Tool 2 - Battery and Tether"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "mission_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('mission_id', 'The mission ID') }}"
+          },
+          "schema": [
+            {
+              "id": "mission_id",
+              "displayName": "mission_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "id": "d97bde61-a3d0-4d8f-b4d2-39ad3e03d9b1",
+      "name": "check_rov_battery_and_tether",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2608,
+        1008
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Retrieves nearest support vessel, distance and availability.",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "UvKTmrM5uKG7wuUV",
+          "cachedResultName": "ROV Tool 3 - Support Ship"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "mission_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('mission_id', 'The mission ID') }}"
+          },
+          "schema": [
+            {
+              "id": "mission_id",
+              "displayName": "mission_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "id": "244be2cc-2abc-40b0-bc52-2599d976a694",
+      "name": "find_nearest_support_ship",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2768,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"selected_rov\": {\n      \"type\": \"string\"\n    },\n    \"descent_path\": {\n      \"type\": \"string\"\n    },\n    \"repair_window_hours\": {\n      \"type\": \"number\"\n    },\n    \"risk_level\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"Low\",\n        \"Medium\",\n        \"High\"\n      ]\n    },\n    \"current_speed_m_s\": {\n      \"type\": \"number\"\n    },\n    \"battery_percent\": {\n      \"type\": \"number\"\n    },\n    \"tether_available_m\": {\n      \"type\": \"number\"\n    },\n    \"support_ship\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"selected_rov\",\n    \"descent_path\",\n    \"repair_window_hours\",\n    \"risk_level\",\n    \"current_speed_m_s\",\n    \"battery_percent\",\n    \"tether_available_m\",\n    \"support_ship\"\n  ]\n}"
+      },
+      "id": "02336775-3ff0-4aec-a1e7-bb806e82f23a",
+      "name": "Mission Plan Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        3008,
+        976
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const state = $runIndex === 0\n  ? $('Build Planner Context').last().json\n  : $('Prepare Revision').last().json;\nconst plan = $input.first().json.output;\nreturn [{ json: { ...state, plan, risk_level: plan.risk_level, mission_status: 'PLAN_GENERATED' } }];"
+      },
+      "id": "0993adef-bf4a-42ac-ac41-12434b840f97",
+      "name": "Merge Plan Into State",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3040,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "5WHB14q6WkapSa2I",
+          "cachedResultName": "rov_mission_memory"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "mission_id": "={{ $json.mission_id }}",
+            "depth": "={{ $json.depth_m }}",
+            "risk_level": "={{ $json.risk_level }}",
+            "revision_count": "={{ $json.revision_count }}",
+            "current_history": "={{ JSON.stringify({ timestamp: $now.toISO(), current_speed_m_s: $json.plan.current_speed_m_s }) }}",
+            "mission_status": "PLAN_GENERATED"
+          },
+          "schema": [
+            {
+              "id": "mission_id",
+              "displayName": "mission_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "depth",
+              "displayName": "depth",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "risk_level",
+              "displayName": "risk_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "revision_count",
+              "displayName": "revision_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "current_history",
+              "displayName": "current_history",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mission_status",
+              "displayName": "mission_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "693df7aa-80a7-46c5-a1cc-f9979ebe1087",
+      "name": "Save - Plan Generated",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2960,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an independent underwater mission safety evaluator.\n\nEvaluate the proposed mission plan and the available telemetry.\n\nMISSION PLAN:\n{{ JSON.stringify($json.plan) }}\n\nFAULT DEPTH (m): {{ $json.depth_m }}\n\nCheck the following:\n1. Strong underwater currents.\n2. Tether entanglement risks.\n3. Battery reserve for a safe return.\n4. ROV depth rating.\n5. Tether length.\n6. Support vessel availability.\n7. Missing or unreliable telemetry.\nSafety rules:\n- Missing telemetry means UNSAFE.\n- An unknown ROV depth rating means UNSAFE.\n- Insufficient return battery reserve means UNSAFE.\n- Do not assume a descent path is safe.\n- Do not authorize deployment.\nReturn:\nsafety_status: SAFE or UNSAFE\nsafety_reason: Explanation\nrequired_changes: Required corrections",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "id": "4d6fd364-5c8f-4c8a-8abf-a40cf9876008",
+      "name": "Safety Critic",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        3344,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "8c8eb7f7-8c3a-432a-b645-7325ca5b27b7",
+      "name": "Gemini - Safety Critic",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        3280,
+        800
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"safety_status\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"SAFE\",\n        \"UNSAFE\"\n      ]\n    },\n    \"safety_reason\": {\n      \"type\": \"string\"\n    },\n    \"required_changes\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"safety_status\",\n    \"safety_reason\",\n    \"required_changes\"\n  ]\n}"
+      },
+      "id": "1bc2937c-255d-4b7e-9abb-a15693848143",
+      "name": "Safety Critic Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        3136,
+        1088
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const state = $('Merge Plan Into State').last().json;\nconst critic = $input.first().json.output;\nreturn [{ json: {\n  ...state,\n  safety_status: critic.safety_status,\n  safety_reason: critic.safety_reason,\n  required_changes: critic.required_changes,\n  mission_status: 'SAFETY_' + critic.safety_status\n} }];"
+      },
+      "id": "467cdb60-b271-4c26-aed7-4f65868fae76",
+      "name": "Merge Critic Into State",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3712,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "5WHB14q6WkapSa2I",
+          "cachedResultName": "rov_mission_memory"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "mission_id": "={{ $json.mission_id }}",
+            "depth": "={{ $json.depth_m }}",
+            "risk_level": "={{ $json.risk_level }}",
+            "revision_count": "={{ $json.revision_count }}",
+            "mission_status": "={{ $json.mission_status }}"
+          },
+          "schema": [
+            {
+              "id": "mission_id",
+              "displayName": "mission_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "depth",
+              "displayName": "depth",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "risk_level",
+              "displayName": "risk_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "revision_count",
+              "displayName": "revision_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "current_history",
+              "displayName": "current_history",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mission_status",
+              "displayName": "mission_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9c4ef27b-fcad-4f24-a323-dbbca170606b",
+      "name": "Save - Safety Review Completed",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3952,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.safety_status }}",
+              "rightValue": "SAFE",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bec6b2ad-802b-4204-bdf7-41eaebfae001",
+      "name": "Plan SAFE?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        3936,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "or",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.risk_level }}",
+              "rightValue": "High",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.depth_m }}",
+              "rightValue": 1200,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "a5337c2f-8fb9-4672-a920-db5a28f65c05",
+      "name": "High Risk or Deep?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        4176,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "q1",
+              "name": "mission_status",
+              "value": "AWAITING_HUMAN_APPROVAL",
+              "type": "string"
+            },
+            {
+              "id": "q2",
+              "name": "approval_status",
+              "value": "PENDING",
+              "type": "string"
+            },
+            {
+              "id": "q3",
+              "name": "deployment_authorized",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "q4",
+              "name": "approval_resume_url",
+              "value": "={{ $execution.resumeUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "q5",
+              "name": "approval_message",
+              "value": "=ROV Mission Approval Required. Chief Marine Engineer, a submarine cable fault mission requires review. Mission ID: {{ $json.mission_id }}. Depth: {{ $json.depth_m }} meters. Risk Level: {{ $json.risk_level }}. Selected ROV: {{ $json.plan.selected_rov }}. Decision: APPROVE, REJECT or REQUEST_REVISION (POST {\"decision\": \"...\"} to the resume URL). No ROV deployment is authorized until all operational safety requirements are satisfied.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "2df82e50-c16c-431f-bcd4-3ea7a28a874b",
+      "name": "Prepare Approval Request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        4368,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "5WHB14q6WkapSa2I",
+          "cachedResultName": "rov_mission_memory"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "mission_id": "={{ $json.mission_id }}",
+            "depth": "={{ $json.depth_m }}",
+            "risk_level": "={{ $json.risk_level }}",
+            "revision_count": "={{ $json.revision_count }}",
+            "mission_status": "AWAITING_HUMAN_APPROVAL",
+            "approval_status": "PENDING"
+          },
+          "schema": [
+            {
+              "id": "mission_id",
+              "displayName": "mission_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "depth",
+              "displayName": "depth",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "risk_level",
+              "displayName": "risk_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "revision_count",
+              "displayName": "revision_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "current_history",
+              "displayName": "current_history",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mission_status",
+              "displayName": "mission_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3d5c8993-36fb-40af-8613-184c01a35288",
+      "name": "Save - Awaiting Approval",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4576,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "httpMethod": "POST",
+        "options": {
+          "webhookSuffix": "rov-approval"
+        }
+      },
+      "id": "96174ff2-9a0c-4a73-aab1-5c9bc2a82aa3",
+      "name": "Wait for Engineer Decision",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.3,
+      "position": [
+        4640,
+        816
+      ],
+      "webhookId": "4d3164d5-5ebf-484b-abd9-b4b3aad2b9bd"
+    },
+    {
+      "parameters": {
+        "jsCode": "const state = $('Prepare Approval Request').last().json;\nconst req = $input.first().json;\nconst raw = (req.body && req.body.decision) || (req.query && req.query.decision) || '';\nconst decision = String(raw).trim().toUpperCase();\nconst allowed = ['APPROVE', 'REJECT', 'REQUEST_REVISION'];\nif (!allowed.includes(decision)) {\n  throw new Error('Invalid approval decision \"' + decision + '\". Allowed: ' + allowed.join(', '));\n}\nreturn [{ json: { ...state, decision, approval_status: 'RECEIVED' } }];"
+      },
+      "id": "db87f7cd-30ae-441b-94c4-8c149b2c70e6",
+      "name": "Validate Decision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4848,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "5WHB14q6WkapSa2I",
+          "cachedResultName": "rov_mission_memory"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "mission_id": "={{ $json.mission_id }}",
+            "depth": "={{ $json.depth_m }}",
+            "risk_level": "={{ $json.risk_level }}",
+            "revision_count": "={{ $json.revision_count }}",
+            "mission_status": "HUMAN_DECISION_RECEIVED",
+            "approval_status": "={{ $json.decision }}"
+          },
+          "schema": [
+            {
+              "id": "mission_id",
+              "displayName": "mission_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "depth",
+              "displayName": "depth",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "risk_level",
+              "displayName": "risk_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "revision_count",
+              "displayName": "revision_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "current_history",
+              "displayName": "current_history",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mission_status",
+              "displayName": "mission_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "08a4d94b-ce1f-47da-ab5f-f5a1530659cb",
+      "name": "Save - Human Approval Received",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        5136,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "combinator": "and",
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "APPROVE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Human approved"
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "REJECT",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Mission rejected"
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "REQUEST_REVISION",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Return for revision"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5744a19b-8dec-42ef-a716-33a7071682f5",
+      "name": "Decision Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        5200,
+        944
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ap1",
+              "name": "mission_status",
+              "value": "HUMAN_APPROVED",
+              "type": "string"
+            },
+            {
+              "id": "ap2",
+              "name": "approval_status",
+              "value": "APPROVED",
+              "type": "string"
+            },
+            {
+              "id": "ap3",
+              "name": "deployment_authorized",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "12a9a37b-82d9-48a8-8004-4120390d2c32",
+      "name": "Mission Status - Approved",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        4896,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "rj1",
+              "name": "mission_status",
+              "value": "ABORTED",
+              "type": "string"
+            },
+            {
+              "id": "rj2",
+              "name": "approval_status",
+              "value": "REJECTED",
+              "type": "string"
+            },
+            {
+              "id": "rj3",
+              "name": "deployment_authorized",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "3f788a4a-24ad-4dad-bbbd-926efcf0a598",
+      "name": "Mission Status - Rejected",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        4896,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "hr1",
+              "name": "safety_reason",
+              "value": "The chief marine engineer requested a revision of the mission plan.",
+              "type": "string"
+            },
+            {
+              "id": "hr2",
+              "name": "required_changes",
+              "value": "Revise the plan to address the engineer review comments and reduce operational risk.",
+              "type": "string"
+            },
+            {
+              "id": "hr3",
+              "name": "approval_status",
+              "value": "REVISION_REQUESTED",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "fd2f77f4-fe42-4aaf-b79e-cbdd35b46e91",
+      "name": "Human Revision Feedback",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        5440,
+        816
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => ({\n  json: {\n    ...item.json,\n    revision_count: Number(item.json.revision_count ?? 0) + 1\n  }\n}));"
+      },
+      "id": "a7ad68a9-fb42-4c13-a881-03a001b01cb4",
+      "name": "Increment Revision Counter",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5712,
+        784
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "5WHB14q6WkapSa2I",
+          "cachedResultName": "rov_mission_memory"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "mission_id": "={{ $json.mission_id }}",
+            "depth": "={{ $json.depth_m }}",
+            "risk_level": "={{ $json.risk_level }}",
+            "revision_count": "={{ $json.revision_count }}",
+            "mission_status": "REVISION_REQUESTED"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "mission_id",
+              "displayName": "mission_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "depth",
+              "displayName": "depth",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "risk_level",
+              "displayName": "risk_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "revision_count",
+              "displayName": "revision_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "current_history",
+              "displayName": "current_history",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "mission_status",
+              "displayName": "mission_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "f2ebbf9e-a029-48f8-8968-4ecd7b7e2e85",
+      "name": "Save - Revision Completed",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        5936,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.revision_count }}",
+              "rightValue": "={{ $json.max_revisions }}",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2768ed86-abdf-4ce9-9288-831f9fd95d3a",
+      "name": "Revisions Remaining?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        6016,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r1",
+              "name": "mission_status",
+              "value": "REVISING",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "52c73e43-aa3e-4903-9a92-a328d32ee9ef",
+      "name": "Prepare Revision",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        6272,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "x1",
+              "name": "mission_status",
+              "value": "HOLD",
+              "type": "string"
+            },
+            {
+              "id": "x2",
+              "name": "hold_reason",
+              "value": "Maximum three revisions reached",
+              "type": "string"
+            },
+            {
+              "id": "x3",
+              "name": "deployment_authorized",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "3abe119f-6ab0-4671-b35c-b7858b7ed8ec",
+      "name": "HOLD - Max Revisions Reached",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        6288,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p1",
+              "name": "mission_status",
+              "value": "READY_FOR_STANDARD_APPROVAL",
+              "type": "string"
+            },
+            {
+              "id": "p2",
+              "name": "approval_status",
+              "value": "PENDING_STANDARD_REVIEW",
+              "type": "string"
+            },
+            {
+              "id": "p3",
+              "name": "deployment_authorized",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "22a08f74-2471-4b44-8397-9f4b794b3257",
+      "name": "Standard Approval Stage",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        4880,
+        1328
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Sensor Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sensor Alert": {
+      "main": [
+        [
+          {
+            "node": "Save - Alert Received",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Alert Analysis Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Analysis Chain": {
+      "main": [
+        [
+          {
+            "node": "Normalized Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini - Alert Analysis": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Alert Analysis Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Alert Analysis Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalized Alert": {
+      "main": [
+        [
+          {
+            "node": "Save - Alert Normalized",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Protected Sanctuary?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protected Sanctuary?": {
+      "main": [
+        [
+          {
+            "node": "HOLD - Restricted Zone",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Active Shipping Lane?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HOLD - Restricted Zone": {
+      "main": [
+        [
+          {
+            "node": "Save - Final Mission Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Active Shipping Lane?": {
+      "main": [
+        [
+          {
+            "node": "HOLD - Restricted Zone",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Initialize Mission State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Initialize Mission State": {
+      "main": [
+        [
+          {
+            "node": "Save - Marine Zone Checked",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Previous Current Readings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Previous Current Readings": {
+      "main": [
+        [
+          {
+            "node": "Build Planner Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Planner Context": {
+      "main": [
+        [
+          {
+            "node": "AI Mission Planner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Mission Planner": {
+      "main": [
+        [
+          {
+            "node": "Merge Plan Into State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini - Mission Planner": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Mission Planner",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_ocean_current": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Mission Planner",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check_rov_battery_and_tether": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Mission Planner",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "find_nearest_support_ship": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Mission Planner",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mission Plan Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Mission Planner",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Plan Into State": {
+      "main": [
+        [
+          {
+            "node": "Save - Plan Generated",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Safety Critic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Safety Critic": {
+      "main": [
+        [
+          {
+            "node": "Merge Critic Into State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini - Safety Critic": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Safety Critic",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Safety Critic Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Safety Critic",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Critic Into State": {
+      "main": [
+        [
+          {
+            "node": "Save - Safety Review Completed",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Plan SAFE?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan SAFE?": {
+      "main": [
+        [
+          {
+            "node": "High Risk or Deep?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Increment Revision Counter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High Risk or Deep?": {
+      "main": [
+        [
+          {
+            "node": "Prepare Approval Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Standard Approval Stage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Approval Request": {
+      "main": [
+        [
+          {
+            "node": "Save - Awaiting Approval",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Wait for Engineer Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Engineer Decision": {
+      "main": [
+        [
+          {
+            "node": "Validate Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Decision": {
+      "main": [
+        [
+          {
+            "node": "Save - Human Approval Received",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Decision Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decision Switch": {
+      "main": [
+        [
+          {
+            "node": "Mission Status - Approved",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mission Status - Rejected",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Human Revision Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mission Status - Approved": {
+      "main": [
+        [
+          {
+            "node": "Save - Final Mission Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mission Status - Rejected": {
+      "main": [
+        [
+          {
+            "node": "Save - Final Mission Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Human Revision Feedback": {
+      "main": [
+        [
+          {
+            "node": "Increment Revision Counter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Increment Revision Counter": {
+      "main": [
+        [
+          {
+            "node": "Save - Revision Completed",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Revisions Remaining?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revisions Remaining?": {
+      "main": [
+        [
+          {
+            "node": "Prepare Revision",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HOLD - Max Revisions Reached",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Revision": {
+      "main": [
+        [
+          {
+            "node": "AI Mission Planner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HOLD - Max Revisions Reached": {
+      "main": [
+        [
+          {
+            "node": "Save - Final Mission Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Standard Approval Stage": {
+      "main": [
+        [
+          {
+            "node": "Save - Final Mission Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b18cf35e-96f9-4473-b88a-05fcb487485f",
+  "meta": {
+    "instanceId": "45a341b1610b37edf2cc9bbe2f208714e1bcb8e15952b65ee516bc9a9367e94d"
+  },
+  "nodeGroups": [],
+  "id": "2QX9NwZBYg5IyrJc",
+  "tags": []
+}
